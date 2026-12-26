@@ -396,6 +396,9 @@ class DockerService:
         if password:
             environment["CONFIG_PASSWORD"] = password
 
+        # The loss guard of the hyro_perpetual connector runs inside the bot too.
+        environment.update({name: value for name, value in os.environ.items() if name.startswith("HYRO_")})
+
         if config.script_config:
             if password:
                 environment['SCRIPT_CONFIG'] = config.script_config

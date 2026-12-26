@@ -72,6 +72,7 @@ from services.gateway_amm_service import GatewayAMMService  # noqa: E402
 from services.gateway_clmm_service import GatewayCLMMService  # noqa: E402
 from services.gateway_service import GatewayService  # noqa: E402
 from services.gateway_swap_service import GatewaySwapService  # noqa: E402
+from services.hyro_guard_service import HyroGuardService  # noqa: E402
 from services.market_data_service import MarketDataService  # noqa: E402
 from services.self_upgrade import SelfUpgradeService  # noqa: E402
 from services.trading_history_service import TradingHistoryService  # noqa: E402
@@ -348,6 +349,8 @@ async def lifespan(app: FastAPI):
     await executor_service.cleanup_orphaned_executors()
     await executor_service.recover_positions_from_db()
     accounts_service.start()
+    hyro_guard_service = HyroGuardService(connector_service, executor_service, bots_orchestrator)
+    hyro_guard_service.start()
 
     # =========================================================================
     # 7. Store services in app state
@@ -387,6 +390,7 @@ async def lifespan(app: FastAPI):
 
     logging.info("Shutting down services...")
 
+    await hyro_guard_service.stop()
     websocket_manager.shutdown()
     await executor_ws_manager.shutdown()
     await bots_orchestrator.stop()

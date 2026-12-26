@@ -24,6 +24,28 @@ The official installer works too, run from the folder that already holds this cl
 
 Then add your Hyro key and secret under **Settings → Keys** in the Condor dashboard (http://localhost:8088), choosing `hyro_perpetual`.
 
+### Loss guard
+
+**Set `HYRO_STARTING_BALANCE` in `.env`** (for example `HYRO_STARTING_BALANCE=5000`) and run `make deploy`. Without it no position can be opened on Hyro. Bots receive these settings when they are deployed, so redeploy running bots after a change.
+
+- **New positions are refused** once the guard's share of the daily or total loss allowance is used up, and stay refused until 00:00 UTC. Closing is always possible. This is part of the connector, so it covers manual orders, agents and bots.
+- **Every open position has a stop on Hyro's server**, which works while this machine is off. It is a safety net at most 5% from the entry price, and closer for large positions so that one trade cannot use up its allowance. A closer stop set by hand is kept. The stop loss of a strategy still runs on this machine.
+- **At the limit the API closes everything**: it stops the executors and bots that trade on Hyro, cancels all orders and closes all positions of the account, including those opened elsewhere. It checks every 5 seconds while it is running.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `HYRO_STARTING_BALANCE` | none | Starting balance of the Hyro account in USDT |
+| `HYRO_DAILY_LOSS_PCT` | 5 | Hyro's daily loss limit, in % of the starting balance |
+| `HYRO_TOTAL_LOSS_PCT` | 10 | Hyro's total loss limit |
+| `HYRO_TRADE_LOSS_PCT` | 3 | Hyro's loss limit per trade |
+| `HYRO_GUARD_PCT` | 60 | How much of these limits may be used |
+| `HYRO_STOP_LOSS_PCT` | 5 | Widest distance of the stop on Hyro |
+| `HYRO_TRAILING_DRAWDOWN` | 0 | 1 for accounts whose daily drawdown follows the day's highest equity (`dynamic` on Hyro). The peak is only known from the time the API or bot was started |
+
+The limits differ between Hyro's products, so compare them with your account. A fast market can jump past a stop: the guard lowers the risk of breaking a rule, it cannot rule it out.
+
+### Updating
+
 To update later, from this folder (the installer's `--upgrade` updates the API but not the Hyro bot image):
 
 ```bash

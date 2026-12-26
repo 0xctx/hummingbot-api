@@ -31,6 +31,7 @@ from hummingbot.strategy_v2.executors.twap_executor.data_types import TWAPExecut
 from hummingbot.strategy_v2.executors.twap_executor.twap_executor import TWAPExecutor
 from hummingbot.strategy_v2.executors.xemm_executor.data_types import XEMMExecutorConfig
 from hummingbot.strategy_v2.executors.xemm_executor.xemm_executor import XEMMExecutor
+from hummingbot.strategy_v2.models.base import RunnableStatus
 from hummingbot.strategy_v2.models.executors import CloseType, TrackedOrder
 from sqlalchemy.exc import IntegrityError
 
@@ -1054,6 +1055,15 @@ class ExecutorService:
             List of log entry dicts
         """
         return self._log_capture.get_logs(executor_id, level=level, limit=limit)
+
+    def active_executor_ids(self, account_name: str, connector_name: str) -> List[str]:
+        """Executors of an account and connector that are running and have not been asked to stop yet."""
+        return [
+            executor_id for executor_id, executor in self._active_executors.items()
+            if executor.status == RunnableStatus.RUNNING
+            and self._executor_metadata.get(executor_id, {}).get("account_name") == account_name
+            and self._executor_metadata.get(executor_id, {}).get("connector_name") == connector_name
+        ]
 
     async def stop_executor(
         self,
