@@ -8,6 +8,22 @@ A REST API for managing Hummingbot trading bots across multiple exchanges, with 
 >
 > **Tailscale is one safeguard you can add**: it puts the API on a private encrypted network so only your devices can reach it, without publishing port 8000 to the internet. It does **not** replace proper security—use strong API and config passwords, keep exchange keys protected, and avoid exposing sensitive services publicly. Tailscale also works when the API and clients run on the **same machine**. But if your only client is co-located too (e.g. Condor deploying this API for itself), it already reaches you over `localhost` regardless — this API's own tailnet node is only needed for *other* devices to reach it directly.
 
+## HyroTrader fork
+
+This branch adds the `hyro_perpetual` connector ([0xctx/hummingbot](https://github.com/0xctx/hummingbot/tree/hyro)) to the API and to every bot it deploys. To use it with an unmodified [Condor](https://github.com/hummingbot/condor), clone both side by side, this one first: Condor's installer uses an existing `../hummingbot-api` instead of cloning the official one.
+
+```bash
+git clone -b hyro https://github.com/0xctx/hummingbot-api.git
+git clone https://github.com/hummingbot/condor.git
+cd condor && make install
+```
+
+Then add your Hyro key and secret to the `hyro_perpetual` connector in Condor.
+
+- Images: `ghcr.io/0xctx/hummingbot-api:hyro` and `ghcr.io/0xctx/hummingbot:hyro`. A request for the stock `hummingbot/hummingbot:latest` deploys the second one; set `BOT_IMAGE` in `.env` to change that.
+- To update hummingbot, change the commit under `[tool.uv.sources]` in `pyproject.toml` and run `uv lock`.
+- Hyro sends one order book snapshot per second and has no funding payment history, so funding is part of the balance but not of a bot's PnL.
+
 ## Quick Start
 
 **Recommended (Docker):** install from an empty directory with the [Hummingbot Deploy](https://github.com/hummingbot/deploy) helper script. **Docker** must be installed and running first.

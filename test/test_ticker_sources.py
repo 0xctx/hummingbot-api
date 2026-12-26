@@ -161,7 +161,8 @@ async def test_okx_spot_volccy_is_quote_volume():
 
 
 @pytest.mark.asyncio
-async def test_bybit_perpetual_passes_dict_path_and_no_limit_id():
+@pytest.mark.parametrize("connector_name", ["bybit_perpetual", "hyro_perpetual"])
+async def test_bybit_perpetual_passes_dict_path_and_no_limit_id(connector_name):
     """bybit_perpetual's _api_request indexes the endpoint by market, so it needs the dict."""
     connector = FakeConnector(
         {"BTCUSDT": "BTC-USDT"},
@@ -170,7 +171,7 @@ async def test_bybit_perpetual_passes_dict_path_and_no_limit_id():
             "lastPrice": "101.5", "volume24h": "10", "turnover24h": "1010",
         }]}},
     )
-    await run_spec("bybit_perpetual", connector)
+    await run_spec(connector_name, connector)
     call = connector.get_calls[0]
     assert isinstance(call["path_url"], dict)
     assert call["params"] == {"category": "linear"}

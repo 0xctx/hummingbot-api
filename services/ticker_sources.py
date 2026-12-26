@@ -264,6 +264,12 @@ TICKER_SPECS: Dict[str, TickerSpec] = {
         symbol="symbol", bid="bid1Price", ask="ask1Price", last="lastPrice",
         base_volume="volume24h", quote_volume="turnover24h",
     ),
+    "hyro_perpetual": TickerSpec(  # Bybit's v5 payload, served by the Hyro simulator
+        path=_bybit_perpetual_path, params={"category": "linear"},
+        rows=_rows_at("result", "list"),
+        symbol="symbol", bid="bid1Price", ask="ask1Price", last="lastPrice",
+        base_volume="volume24h", quote_volume="turnover24h",
+    ),
     "mexc": TickerSpec(
         path="/ticker/24hr", headers={"Content-Type": "application/json"},
         symbol="symbol", bid="bidPrice", ask="askPrice", last="lastPrice",

@@ -325,6 +325,18 @@ class IdempotencySettings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="IDEMPOTENCY_", extra="ignore")
 
 
+class BotSettings(BaseSettings):
+    """Docker image for deployed bots."""
+
+    image: str = Field(
+        default="ghcr.io/0xctx/hummingbot:hyro",
+        description="Image used when a deployment asks for the stock hummingbot/hummingbot:latest, which has no "
+                    "hyro_perpetual connector. Bots are only listed if it is named '<something>/hummingbot:<tag>'"
+    )
+
+    model_config = SettingsConfigDict(env_prefix="BOT_", extra="ignore")
+
+
 class Settings(BaseSettings):
     """Combined application settings."""
 
@@ -339,6 +351,7 @@ class Settings(BaseSettings):
     backtesting: BacktestingSettings = Field(default_factory=BacktestingSettings)
     performance: PerformanceSettings = Field(default_factory=PerformanceSettings)
     idempotency: IdempotencySettings = Field(default_factory=IdempotencySettings)
+    bot: BotSettings = Field(default_factory=BotSettings)
 
     # Direct banned_tokens field to handle env parsing
     banned_tokens: List[str] = Field(

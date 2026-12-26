@@ -1,7 +1,7 @@
 services:
   hummingbot-api:
     container_name: hummingbot-api
-    image: hummingbot/hummingbot-api:latest
+    image: ghcr.io/0xctx/hummingbot-api:hyro
     restart: unless-stopped
     ports:
       # SEC: loopback by default — this API holds exchange credentials and can move funds,

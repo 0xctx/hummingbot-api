@@ -1,7 +1,9 @@
 import re
-from typing import Any, Dict, List, Optional
+from typing import Annotated, Any, Dict, List, Optional
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import AfterValidator, BaseModel, Field, field_validator
+
+from config import settings
 
 # Safe single path component names: prevents path traversal via '/', '\' or '..'.
 # Mirrors services.accounts_service.SAFE_NAME_PATTERN (replicated locally to avoid a
@@ -23,6 +25,18 @@ def validate_safe_config_name(name: str, label: str) -> str:
     base_name = name[:-4] if name.endswith(".yml") else name
     _validate_safe_name(base_name, label)
     return name
+
+
+# What this API and Condor ask for when nobody chose an image.
+STOCK_BOT_IMAGE = "hummingbot/hummingbot:latest"
+
+
+def _resolve_bot_image(image: str) -> str:
+    """Swap the stock image for the configured one; an image somebody chose is left alone."""
+    return settings.bot.image if image == STOCK_BOT_IMAGE else image
+
+
+BotImage = Annotated[str, AfterValidator(_resolve_bot_image)]
 
 
 class BotAction(BaseModel):
@@ -120,7 +134,8 @@ class V2ScriptDeployment(BaseModel):
     """Configuration for deploying a bot with a script"""
     instance_name: str = Field(description="Unique name for the bot instance")
     credentials_profile: str = Field(description="Name of the credentials profile to use")
-    image: str = Field(default="hummingbot/hummingbot:latest", description="Docker image for the Hummingbot instance")
+    image: BotImage = Field(
+        default=STOCK_BOT_IMAGE, validate_default=True, description="Docker image for the Hummingbot instance")
     script: Optional[str] = Field(default=None, description="Script name to run (without .py extension)")
     script_config: Optional[str] = Field(default=None, description="Script configuration file name (without .yml extension)")
     headless: bool = Field(default=False, description="Run in headless mode (no UI)")
@@ -156,7 +171,8 @@ class V2ControllerDeployment(BaseModel):
     max_controller_drawdown_quote: Optional[float] = Field(
         default=None, description="Maximum allowed per-controller drawdown in quote usually USDT"
     )
-    image: str = Field(default="hummingbot/hummingbot:latest", description="Docker image for the Hummingbot instance")
+    image: BotImage = Field(
+        default=STOCK_BOT_IMAGE, validate_default=True, description="Docker image for the Hummingbot instance")
     script_config: Optional[str] = Field(default=None, description="Generated script configuration file name")
     headless: bool = Field(default=False, description="Run in headless mode (no UI)")
 

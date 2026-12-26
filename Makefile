@@ -227,7 +227,7 @@ test:
 
 # Build Docker image
 build:
-	docker build -t hummingbot/hummingbot-api:latest .
+	docker build -t ghcr.io/0xctx/hummingbot-api:hyro .
 
 # Reset to near-origin state:
 #   - stops Docker containers (with volume wipe) and/or source uvicorn if running

@@ -413,11 +413,11 @@ ensure_docker_and_compose() {
 # Pull Hummingbot Docker Image
 # --------------------------
 pull_hummingbot_image() {
-  echo "[INFO] Pulling latest Hummingbot image (hummingbot/hummingbot:latest)..."
-  if docker pull hummingbot/hummingbot:latest; then
+  echo "[INFO] Pulling latest Hummingbot image (ghcr.io/0xctx/hummingbot:hyro)..."
+  if docker pull ghcr.io/0xctx/hummingbot:hyro; then
     echo "[OK] Hummingbot image pulled successfully."
   else
-    echo "[WARN] Could not pull hummingbot/hummingbot:latest (network issue?). You may need to run 'docker pull hummingbot/hummingbot:latest' manually."
+    echo "[WARN] Could not pull ghcr.io/0xctx/hummingbot:hyro (network issue?). You may need to run 'docker pull ghcr.io/0xctx/hummingbot:hyro' manually."
   fi
 }
 
@@ -730,6 +730,9 @@ DATABASE_URL=postgresql+asyncpg://hbot:hummingbot-api@localhost:5432/hummingbot_
 # thing anyone who reaches the port will try.
 GATEWAY_URL=http://localhost:15888
 GATEWAY_PASSPHRASE=$CONFIG_PASSWORD
+
+# Docker image for deployed bots, used whenever a client asks for the stock hummingbot image.
+#BOT_IMAGE=ghcr.io/0xctx/hummingbot:hyro
 
 # Paths
 BOTS_PATH=$(pwd)

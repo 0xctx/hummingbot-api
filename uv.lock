@@ -1223,7 +1223,7 @@ http2 = [
 [[package]]
 name = "hummingbot"
 version = "20261118"
-source = { registry = "https://pypi.org/simple" }
+source = { url = "https://github.com/0xctx/hummingbot/archive/f2c7675dd36afcb2b462f92762d4672a8f678018.tar.gz" }
 dependencies = [
     { name = "aiohttp" },
     { name = "aiomqtt" },
@@ -1273,11 +1273,57 @@ dependencies = [
     { name = "web3" },
     { name = "xrpl-py" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/03/f9/8c2842a311d3448648e3f3aa9584736e244088d477640fd512d1363ade88/hummingbot-20261118.tar.gz", hash = "sha256:903a29a8de93f193acce7ceee17e36836bf6540864575b6d30f6e0cdbadaf513", size = 7605219, upload-time = "2026-11-18T17:06:08.596Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/61/40/0fae52c348ecfc42aa8306bb8b660593b1880413c31dc2cc98c770b1bc63/hummingbot-20261118-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:a6a38ba827a9527ef8ff4f4985981cce9e08565f14c583b62e511f65061950ee", size = 4552815, upload-time = "2026-11-18T17:06:00.694Z" },
-    { url = "https://files.pythonhosted.org/packages/7f/38/efdaf38828ffa6ddbad00c65bc14b8fb2fb6714a8bedb518a2a5686881be/hummingbot-20261118-cp312-cp312-manylinux_2_39_aarch64.whl", hash = "sha256:fa36d5f0a22a11fc1e9542168621978629dc1a6836f7e278dafc5a82eda094eb", size = 5052648, upload-time = "2026-11-18T17:12:59.13Z" },
-    { url = "https://files.pythonhosted.org/packages/96/65/c71cebb36217be5a63dafef96c85c19b8d1f4ed7bb416f79c96d727c42d0/hummingbot-20261118-cp312-cp312-manylinux_2_39_x86_64.whl", hash = "sha256:ddc557e48a45bbf1d26dc1b78aaa318ecca553eced1e48e947b45f52a939949c", size = 5049387, upload-time = "2026-11-18T17:29:46.495Z" },
+sdist = { hash = "sha256:d8159f41eda104484738ebdd3aaf62ce119049f3b43b0eeec43ca7d2268852b3" }
+
+[package.metadata]
+requires-dist = [
+    { name = "aiohttp", specifier = ">=3.8.5" },
+    { name = "aiomqtt", specifier = ">=2.0.0" },
+    { name = "aioprocessing", specifier = ">=2.0.1" },
+    { name = "aioresponses", specifier = ">=0.7.4" },
+    { name = "aiounittest", specifier = ">=1.4.2" },
+    { name = "aptos-sdk", specifier = ">=0.8.0" },
+    { name = "async-timeout", specifier = ">=4.0.2,<5" },
+    { name = "asyncssh", specifier = ">=2.13.2" },
+    { name = "base58", specifier = ">=2.1.1" },
+    { name = "bidict", specifier = ">=0.22.1" },
+    { name = "bip-utils" },
+    { name = "brotli", specifier = ">=1.2.0" },
+    { name = "cachetools", specifier = ">=5.3.1" },
+    { name = "cryptography", specifier = ">=41.0.2" },
+    { name = "decibel-python-sdk", specifier = "==0.2.1" },
+    { name = "eth-account", specifier = ">=0.13.0" },
+    { name = "injective-py", specifier = ">=1.13" },
+    { name = "lighter-sdk", specifier = "==1.1.2" },
+    { name = "msgpack-python" },
+    { name = "numba", specifier = ">=0.61.2" },
+    { name = "numpy", specifier = ">=2.2.6" },
+    { name = "objgraph" },
+    { name = "pandas", specifier = ">=2.3.2" },
+    { name = "pandas-ta", specifier = ">=0.4.71b0" },
+    { name = "prompt-toolkit", specifier = ">=3.0.39" },
+    { name = "protobuf", specifier = ">=4.23.3" },
+    { name = "psutil", specifier = ">=5.9.5" },
+    { name = "pydantic", specifier = ">=2" },
+    { name = "pyjwt", specifier = ">=2.3.0" },
+    { name = "pyperclip", specifier = ">=1.8.2" },
+    { name = "pyyaml", specifier = ">=0.2.5" },
+    { name = "requests", specifier = ">=2.31.0" },
+    { name = "ruamel-yaml", specifier = ">=0.2.5" },
+    { name = "safe-pysha3" },
+    { name = "scalecodec" },
+    { name = "scipy", specifier = ">=1.11.1" },
+    { name = "six", specifier = ">=1.16.0" },
+    { name = "solders", specifier = ">=0.19.0" },
+    { name = "sqlalchemy", specifier = ">=1.4.49" },
+    { name = "ta-lib", specifier = ">=0.6.4" },
+    { name = "tabulate", specifier = "==0.9.0" },
+    { name = "tqdm", specifier = ">=4.67.1" },
+    { name = "typer", specifier = ">=0.9.0" },
+    { name = "ujson", specifier = ">=5.7.0" },
+    { name = "urllib3", specifier = ">=1.26.15,<2.0" },
+    { name = "web3" },
+    { name = "xrpl-py", specifier = ">=4.4.0" },
 ]
 
 [[package]]
@@ -1327,7 +1373,7 @@ requires-dist = [
     { name = "fastapi" },
     { name = "geckoterminal-py", specifier = ">=0.3.1" },
     { name = "greenlet" },
-    { name = "hummingbot", specifier = "==20261118" },
+    { name = "hummingbot", url = "https://github.com/0xctx/hummingbot/archive/f2c7675dd36afcb2b462f92762d4672a8f678018.tar.gz" },
     { name = "logfire", extras = ["fastapi", "system-metrics"] },
     { name = "msgpack", specifier = ">=1.0.5" },
     { name = "numba", specifier = ">=0.61.2" },
