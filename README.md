@@ -15,13 +15,23 @@ This branch adds the `hyro_perpetual` connector ([0xctx/hummingbot](https://gith
 ```bash
 git clone -b hyro https://github.com/0xctx/hummingbot-api.git
 git clone https://github.com/hummingbot/condor.git
-cd condor && make install
+cd condor
+make install   # answer Y to "Configure and launch local Hummingbot API with Docker?"
+make run
 ```
 
-Then add your Hyro key and secret to the `hyro_perpetual` connector in Condor.
+The official installer works too, run from the folder that already holds this clone: `curl -fsSL https://raw.githubusercontent.com/hummingbot/deploy/main/setup.sh | bash`, then `cd condor && make run`. Do not use its `--hummingbot-api` option without this clone in place: it would download the official API, which has no Hyro connector.
+
+Then add your Hyro key and secret under **Settings → Keys** in the Condor dashboard (http://localhost:8088), choosing `hyro_perpetual`.
+
+To update later, from this folder (the installer's `--upgrade` updates the API but not the Hyro bot image):
+
+```bash
+git pull && docker compose pull && docker pull ghcr.io/0xctx/hummingbot:hyro && make deploy
+```
 
 - Images: `ghcr.io/0xctx/hummingbot-api:hyro` and `ghcr.io/0xctx/hummingbot:hyro`. A request for the stock `hummingbot/hummingbot:latest` deploys the second one; set `BOT_IMAGE` in `.env` to change that.
-- To update hummingbot, change the commit under `[tool.uv.sources]` in `pyproject.toml` and run `uv lock`.
+- To move to a newer hummingbot commit, change it under `[tool.uv.sources]` in `pyproject.toml` and run `uv lock`.
 - Hyro sends one order book snapshot per second and has no funding payment history, so funding is part of the balance but not of a bot's PnL.
 
 ## Quick Start
