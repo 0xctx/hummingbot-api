@@ -1223,7 +1223,7 @@ http2 = [
 [[package]]
 name = "hummingbot"
 version = "20261118"
-source = { url = "https://github.com/0xctx/hummingbot/archive/528057dd3b0c1995a10a5ac53d3d4da8835fd795.tar.gz" }
+source = { url = "https://github.com/0xctx/hummingbot/archive/9cffb834616fc83d210a5a0faf2c074dc3b77682.tar.gz" }
 dependencies = [
     { name = "aiohttp" },
     { name = "aiomqtt" },
@@ -1273,7 +1273,7 @@ dependencies = [
     { name = "web3" },
     { name = "xrpl-py" },
 ]
-sdist = { hash = "sha256:b3325bbcfb5351af823207cd5fb514efb36749a22233e1cf10fafd146fa3e201" }
+sdist = { hash = "sha256:ebacbb1b99ae36f32804d6d1ce28fa683d73f4e223b8f6f7731fad67810e5ae3" }
 
 [package.metadata]
 requires-dist = [
@@ -1373,7 +1373,7 @@ requires-dist = [
     { name = "fastapi" },
     { name = "geckoterminal-py", specifier = ">=0.3.1" },
     { name = "greenlet" },
-    { name = "hummingbot", url = "https://github.com/0xctx/hummingbot/archive/528057dd3b0c1995a10a5ac53d3d4da8835fd795.tar.gz" },
+    { name = "hummingbot", url = "https://github.com/0xctx/hummingbot/archive/9cffb834616fc83d210a5a0faf2c074dc3b77682.tar.gz" },
     { name = "logfire", extras = ["fastapi", "system-metrics"] },
     { name = "msgpack", specifier = ">=1.0.5" },
     { name = "numba", specifier = ">=0.61.2" },
