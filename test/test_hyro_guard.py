@@ -5,6 +5,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
+from hummingbot.connector.derivative.hyro_perpetual.hyro_perpetual_guard import GuardSettings
 from hummingbot.strategy_v2.models.base import RunnableStatus
 
 from models import V2ControllerDeployment
@@ -21,10 +22,11 @@ def world(tmp_path, monkeypatch):
         controllers = tmp_path / "bots" / "instances" / bot / "conf" / "controllers"
         controllers.mkdir(parents=True)
         (controllers / "one.yml").write_text(f"connector_name: {connector}\n")
+        (tmp_path / "bots" / "instances" / bot / "account").write_text("master_account")
 
     calls = []
     connector = SimpleNamespace(
-        guard_settings=SimpleNamespace(starting_balance=Decimal("5000")),
+        guard_settings=GuardSettings(starting_balance=Decimal("5000")),
         loss_breach=AsyncMock(return_value=None),
         close_everything=AsyncMock(side_effect=lambda: calls.append("close") or 1))
     executors = MagicMock()
@@ -74,7 +76,7 @@ async def test_positions_are_closed_even_if_stopping_the_rest_fails(world):
 
 
 async def test_an_account_without_a_starting_balance_is_left_alone(world):
-    world.connector.guard_settings.starting_balance = Decimal("0")
+    world.connector.guard_settings = GuardSettings()
     await world.guard.check("master_account", world.connector)
     world.connector.loss_breach.assert_not_awaited()
     assert world.calls == []
@@ -107,16 +109,39 @@ def test_only_running_executors_of_the_account_are_selected():
     assert service.active_executor_ids("master_account", "hyro_perpetual") == ["a"]
 
 
-def test_bots_receive_the_guard_settings(tmp_path, monkeypatch):
+async def test_a_breach_leaves_the_bots_of_other_accounts_alone(world):
+    world.connector.loss_breach.return_value = "limit"
+    await world.guard.check("other_account", world.connector)
+    assert world.calls == ["executor", "unknown-bot", "close"]
+    world.executors.active_executor_ids.assert_called_once_with("other_account", "hyro_perpetual")
+
+    # A healthy account does not make the watchdog forget what it stopped on another one.
+    healthy = SimpleNamespace(guard_settings=world.connector.guard_settings, loss_breach=AsyncMock(return_value=None))
+    await world.guard.check("master_account", healthy)
+    world.calls.clear()
+    await world.guard.check("other_account", world.connector)
+    assert world.calls == ["executor", "close"]
+
+
+@pytest.mark.parametrize("coins, warns", [("SOL", False), ("sol, btc", True), ("ALL", True)])
+def test_accounts_sharing_coins_are_reported_once(world, caplog, coins, warns):
+    accounts = {"a": SimpleNamespace(guard_settings=GuardSettings()),
+                "b": SimpleNamespace(guard_settings=GuardSettings(coins=coins))}
+    world.guard._warn_about_shared_coins(accounts)
+    world.guard._warn_about_shared_coins(accounts)
+    assert len([r for r in caplog.records if "same coins" in r.message]) == warns
+
+
+def test_a_bot_knows_its_account(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("BOTS_PATH", str(tmp_path))
-    monkeypatch.setenv("HYRO_STARTING_BALANCE", "5000")
-    (tmp_path / "bots" / "credentials" / "master_account").mkdir(parents=True)
-    (tmp_path / "bots" / "credentials" / "master_account" / "conf_client.yml").write_text("instance_id: x\n")
+    credentials = tmp_path / "bots" / "credentials" / "hyro_2500"
+    credentials.mkdir(parents=True)
+    (credentials / "conf_client.yml").write_text("instance_id: x\n")
     service = DockerService.__new__(DockerService)
     service.SOURCE_PATH = str(tmp_path)
     service.client = MagicMock()
     result = service.create_hummingbot_instance(
-        V2ControllerDeployment(instance_name="bot", credentials_profile="master_account", controllers_config=[]))
+        V2ControllerDeployment(instance_name="bot", credentials_profile="hyro_2500", controllers_config=[]))
     assert result["success"], result
-    assert service.client.containers.run.call_args.kwargs["environment"]["HYRO_STARTING_BALANCE"] == "5000"
+    assert (tmp_path / "bots" / "instances" / "bot" / "account").read_text() == "hyro_2500"

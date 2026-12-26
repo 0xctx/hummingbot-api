@@ -17,7 +17,12 @@ from decimal import Decimal
 from typing import Any, Dict, List, Optional
 
 from hummingbot.client.config.config_crypt import ETHKeyFileSecretManger
-from hummingbot.client.config.config_helpers import ClientConfigAdapter, api_keys_from_connector_config_map, get_connector_class
+from hummingbot.client.config.config_helpers import (
+    ClientConfigAdapter,
+    api_keys_from_connector_config_map,
+    get_connector_class,
+    get_connector_hb_config,
+)
 from hummingbot.client.settings import AllConnectorSettings
 from hummingbot.connector.connector_base import ConnectorBase
 from hummingbot.connector.connector_metrics_collector import TradeVolumeMetricCollector
@@ -1323,9 +1328,9 @@ class UnifiedConnectorService:
         ):
             raise ValueError(f"Failed to authenticate for {account_name}")
 
-        connector_config = HummingbotAPIConfigAdapter(
-            AllConnectorSettings.get_connector_config_keys(connector_name)
-        )
+        # A new config each time: the one in AllConnectorSettings is shared by all accounts, so a field left out here
+        # would get the value of the account that was saved last.
+        connector_config = HummingbotAPIConfigAdapter(get_connector_hb_config(connector_name).model_construct())
 
         for key, value in keys.items():
             setattr(connector_config, key, value)

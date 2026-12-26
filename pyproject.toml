@@ -41,7 +41,7 @@ dev = [
 # The Hyro fork of hummingbot, built from source like the PyPI sdist. To update it, change the commit
 # and run `uv lock`.
 [tool.uv.sources]
-hummingbot = { url = "https://github.com/0xctx/hummingbot/archive/a5ec12f0897b8bc690d3631195973442ca8c25a1.tar.gz" }
+hummingbot = { url = "https://github.com/0xctx/hummingbot/archive/528057dd3b0c1995a10a5ac53d3d4da8835fd795.tar.gz" }
 
 [tool.uv]
 # No setup.py/Cython build of its own -- uv only needs to manage the dependency venv.

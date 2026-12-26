@@ -734,9 +734,6 @@ GATEWAY_PASSPHRASE=$CONFIG_PASSWORD
 # Docker image for deployed bots, used whenever a client asks for the stock hummingbot image.
 #BOT_IMAGE=ghcr.io/0xctx/hummingbot:hyro
 
-# HyroTrader: add HYRO_STARTING_BALANCE=<starting balance in USDT>, without it no position can be
-# opened on Hyro. README.md, "Loss guard", lists the other HYRO_ settings.
-
 # Paths
 BOTS_PATH=$(pwd)
 

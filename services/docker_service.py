@@ -268,6 +268,9 @@ class DockerService:
 
         # Copy the entire contents of source_credentials_dir to destination_credentials_dir
         shutil.copytree(source_credentials_dir, destination_credentials_dir)
+        # Tells HyroGuardService which account the bot trades on.
+        with open(os.path.join(instance_dir, "account"), "w") as file:
+            file.write(config.credentials_profile)
 
         # Copy specific script config and referenced controllers if provided
         if config.script_config:
@@ -395,9 +398,6 @@ class DockerService:
         password = settings.security.config_password
         if password:
             environment["CONFIG_PASSWORD"] = password
-
-        # The loss guard of the hyro_perpetual connector runs inside the bot too.
-        environment.update({name: value for name, value in os.environ.items() if name.startswith("HYRO_")})
 
         if config.script_config:
             if password:

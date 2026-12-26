@@ -24,25 +24,42 @@ The official installer works too, run from the folder that already holds this cl
 
 Then add your Hyro key and secret under **Settings → Keys** in the Condor dashboard (http://localhost:8088), choosing `hyro_perpetual`.
 
-### Loss guard
+**Fill in `starting_balance` too**: without it the account cannot open positions. The other limits have defaults that fit Hyro's strictest programme (3% daily, 5% total), so compare them with your account.
 
-**Set `HYRO_STARTING_BALANCE` in `.env`** (for example `HYRO_STARTING_BALANCE=5000`) and run `make deploy`. Without it no position can be opened on Hyro. Bots receive these settings when they are deployed, so redeploy running bots after a change.
+### Several accounts
 
-- **New positions are refused** once the guard's share of the daily or total loss allowance is used up, and stay refused until 00:00 UTC. Closing is always possible. This is part of the connector, so it covers manual orders, agents and bots.
-- **Every open position has a stop on Hyro's server**, which works while this machine is off. It is a safety net at most 5% from the entry price, and closer for large positions so that one trade cannot use up its allowance. A closer stop set by hand is kept. The stop loss of a strategy still runs on this machine.
-- **At the limit the API closes everything**: it stops the executors and bots that trade on Hyro, cancels all orders and closes all positions of the account, including those opened elsewhere. It checks every 5 seconds while it is running.
+Every Hyro account has its own key, limits, bots and agents. The Keys page only knows the account `master_account`; add the others with the script in this folder while the API is running:
 
-| Setting | Default | Meaning |
+```bash
+python3 hyro_account.py add hyro_2500    # also replaces the key and limits of an existing account
+python3 hyro_account.py list
+```
+
+Then choose the account under **Deploy bot → Advanced Settings → Account**, or as `account_name` of an agent. Restart running bots after a change: they keep the limits they started with.
+
+HyroTrader forbids the same trades and opposite trades on two of your accounts. Give every account different `coins`: the script refuses coins another account already has, and the API logs a warning if two accounts share any.
+
+### Guard
+
+These rules are part of the connector, so they cover manual orders, agents and bots. Closing a position is always possible.
+
+- **New positions are refused** when the guard's share of the daily or total loss allowance is used up (until 00:00 UTC), after the daily profit stop, for coins that are not on the list, and above the size limits: `max_position_value`, and 90% of Hyro's limits for funded accounts (25% of the starting balance as margin, twice the starting balance as position value). Open orders count towards the size.
+- **Every open position has a stop on Hyro's server**, which works while this machine is off. It is a safety net at most `stop_loss_pct` from the entry price, and closer for large positions so that one trade stays within its allowance. A closer stop set by hand is kept. The stop loss of a strategy still runs on this machine.
+- **At a loss limit the API closes everything on that account**: it stops the account's executors and bots, cancels all orders and closes all positions, including those opened elsewhere. It checks every 5 seconds while it is running.
+
+| Limit | Default | Meaning |
 |---|---|---|
-| `HYRO_STARTING_BALANCE` | none | Starting balance of the Hyro account in USDT |
-| `HYRO_DAILY_LOSS_PCT` | 5 | Hyro's daily loss limit, in % of the starting balance |
-| `HYRO_TOTAL_LOSS_PCT` | 10 | Hyro's total loss limit |
-| `HYRO_TRADE_LOSS_PCT` | 3 | Hyro's loss limit per trade |
-| `HYRO_GUARD_PCT` | 60 | How much of these limits may be used |
-| `HYRO_STOP_LOSS_PCT` | 5 | Widest distance of the stop on Hyro |
-| `HYRO_TRAILING_DRAWDOWN` | 0 | 1 for accounts whose daily drawdown follows the day's highest equity (`dynamic` on Hyro). The peak is only known from the time the API or bot was started |
+| `starting_balance` | none | Starting balance in USDT. All percentages below refer to it |
+| `daily_loss_pct` | 3 | Hyro's daily loss limit |
+| `total_loss_pct` | 5 | Hyro's maximum loss |
+| `trade_loss_pct` | 1 | Largest loss of one position |
+| `guard_pct` | 60 | How much of these three limits may be used |
+| `stop_loss_pct` | 5 | Widest distance of the stop on Hyro, from the entry price |
+| `daily_profit_stop_pct` | 4 | Closed profit after which no position is opened that day, 0 for none |
+| `max_position_value` | 0 | Largest value of all positions together in USDT, 0 for 1.8 times the starting balance |
+| `coins` | BTC,ETH | Coins the account may trade, or ALL |
 
-The limits differ between Hyro's products, so compare them with your account. A fast market can jump past a stop: the guard lowers the risk of breaking a rule, it cannot rule it out.
+The guard does not check everything: martingale, low-cap coins, minimum trading days and whether two accounts trade alike are up to your strategies. A fast market can jump past a stop, and bots on the same account see each other's orders with a delay of up to 5 seconds. The guard lowers the risk of breaking a rule, it cannot rule it out.
 
 ### Updating
 
